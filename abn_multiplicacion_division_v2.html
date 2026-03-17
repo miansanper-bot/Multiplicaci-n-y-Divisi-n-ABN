@@ -1,0 +1,581 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multiplicación y División ABN</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Nunito+Sans:wght@400;600&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --c-main:#6C63FF;--c-main-l:#EEF0FF;--c-main-d:#4A42CC;
+    --c-green:#2DB87A;--c-green-l:#E6F9F1;
+    --c-amber:#E8920A;--c-amber-l:#FFF4E0;
+    --c-coral:#E85454;--c-coral-l:#FFEAEA;
+    --c-teal:#0AACCC;--c-teal-l:#E0F8FF;
+    --c-gray:#5F5E5A;--c-gray-l:#F5F5F3;
+    --bg:#F7F6FF;--card:#fff;--border:#E0DEF7;
+    --text:#2C2B3E;--text2:#6B6A80;
+    --radius:14px;--shadow:0 2px 12px rgba(108,99,255,0.10);
+    --font:'Nunito',sans-serif;
+  }
+  body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;padding:0 0 0;}
+
+  /* HEADER */
+  .app-header{background:var(--c-main);padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .app-header h1{color:#fff;font-size:clamp(14px,3.5vw,20px);font-weight:800;flex:1;min-width:160px;}
+  .app-logo{width:34px;height:34px;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+  .badge-abn{background:rgba(255,255,255,0.2);color:#fff;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap;}
+
+  /* NAV — grid que fuerza 7 columnas iguales */
+  .nav{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:8px 10px;background:#fff;border-bottom:1px solid var(--border);}
+  .nav-btn{padding:6px 4px;border:1.5px solid var(--border);border-radius:10px;background:#fff;font-family:var(--font);font-size:clamp(9px,1.5vw,12px);font-weight:700;cursor:pointer;color:var(--text2);transition:all .2s;text-align:center;line-height:1.3;white-space:normal;}
+  .nav-btn .nav-icon{display:block;font-size:clamp(12px,2vw,16px);margin-bottom:2px;}
+  .nav-btn.active{background:var(--c-main);border-color:var(--c-main);color:#fff;}
+  .nav-btn:hover:not(.active){border-color:var(--c-main);color:var(--c-main);}
+
+  /* MODULES */
+  .module{display:none;padding:12px;}
+  .module.active{display:block;}
+
+  /* CARD */
+  .card{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);padding:14px;margin-bottom:14px;box-shadow:var(--shadow);}
+  .card-title{font-size:14px;font-weight:800;color:var(--c-main);margin-bottom:3px;}
+  .card-sub{font-size:12px;color:var(--text2);margin-bottom:10px;}
+
+  /* CONTROLS */
+  .ctrl-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;align-items:center;}
+  .ctrl-label{font-size:12px;font-weight:700;color:var(--text2);min-width:52px;}
+  input[type=range]{-webkit-appearance:none;height:6px;border-radius:3px;background:var(--border);outline:none;flex:1;min-width:100px;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--c-main);cursor:pointer;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.2);}
+  .num-badge{background:var(--c-main);color:#fff;padding:3px 9px;border-radius:7px;font-weight:800;font-size:14px;min-width:32px;text-align:center;}
+  .btn{padding:9px 16px;border:none;border-radius:9px;font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;}
+  .btn-primary{background:var(--c-main);color:#fff;}
+  .btn-primary:hover{background:var(--c-main-d);}
+  .btn-sm{padding:5px 10px;font-size:11px;border-radius:7px;}
+  select{padding:7px 10px;border:2px solid var(--border);border-radius:9px;font-family:var(--font);font-size:13px;font-weight:600;background:#fff;color:var(--text);cursor:pointer;outline:none;}
+  select:focus{border-color:var(--c-main);}
+
+  /* REGLETAS */
+  .regleta-wrap{display:flex;flex-direction:column;gap:5px;}
+  .regleta-row{display:flex;align-items:center;gap:7px;}
+  .regleta-label{font-size:11px;font-weight:700;color:var(--text2);width:20px;text-align:right;}
+  .regleta{display:flex;height:22px;border-radius:4px;overflow:hidden;border:1px solid rgba(0,0,0,0.15);flex-shrink:0;}
+  .regleta-unit{width:22px;min-width:22px;border-right:1px solid rgba(255,255,255,0.4);}
+  .regleta-unit:last-child{border-right:none;}
+
+  /* PALILLOS */
+  .palillo-area{display:flex;flex-wrap:wrap;gap:4px;padding:10px;background:var(--c-gray-l);border-radius:9px;min-height:54px;}
+  .grupo-palillos{display:flex;gap:2px;flex-wrap:wrap;padding:5px 7px;background:#fff;border-radius:7px;border:2px solid var(--border);}
+  .palillo{width:4px;height:28px;background:#8B4513;border-radius:2px;display:inline-block;}
+  .palillo.destacado{background:var(--c-coral);}
+
+  /* POLICUBOS */
+  .cubo{width:20px;height:20px;border-radius:4px;border-bottom:2px solid rgba(0,0,0,0.2);}
+
+  /* RESULTADO */
+  .resultado-box{background:var(--c-main-l);border:2px solid var(--c-main);border-radius:9px;padding:10px 14px;text-align:center;margin-top:10px;}
+  .resultado-formula{font-size:17px;font-weight:800;color:var(--c-main);}
+  .resultado-igual{font-size:12px;color:var(--text2);margin-top:3px;}
+
+  /* RECTA NUMÉRICA */
+  .recta-svg-wrap{overflow-x:auto;padding:6px 0;}
+  svg.recta{min-width:300px;width:100%;}
+
+  /* DIVISION */
+  .reparto-area{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;}
+  .cesta{background:var(--c-amber-l);border:2px solid var(--c-amber);border-radius:10px;padding:8px;min-width:70px;flex:1;min-height:70px;display:flex;flex-direction:column;align-items:center;gap:3px;}
+  .cesta-label{font-size:11px;font-weight:800;color:var(--c-amber);margin-bottom:3px;}
+  .cesta-items{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;}
+
+  /* TABLAS */
+  .tabla-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:5px;margin:7px 0;}
+  .tabla-cell{background:var(--c-main-l);border-radius:7px;padding:7px 3px;text-align:center;font-size:12px;font-weight:700;color:var(--c-main);cursor:pointer;transition:all .2s;border:2px solid transparent;}
+  .tabla-cell:hover{background:var(--c-main);color:#fff;}
+  .tabla-cell.correcto{background:var(--c-green);color:#fff;border-color:var(--c-green);}
+  .tabla-cell.incorrecto{background:var(--c-coral-l);border-color:var(--c-coral);}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+
+  /* PROFESOR */
+  .profesor{position:fixed;bottom:60px;right:14px;z-index:100;}
+  .prof-bubble{background:#fff;border:2px solid var(--c-main);border-radius:14px 14px 4px 14px;padding:10px 12px;max-width:220px;font-size:12px;font-weight:600;color:var(--text);line-height:1.5;box-shadow:0 4px 20px rgba(108,99,255,0.2);display:none;}
+  .prof-bubble.show{display:block;}
+  .prof-avatar{width:44px;height:44px;background:var(--c-main);border-radius:50%;border:3px solid #fff;box-shadow:0 2px 10px rgba(108,99,255,0.3);display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;margin-left:auto;}
+  .prof-hint{background:var(--c-main-l);border-left:3px solid var(--c-main);border-radius:0 8px 8px 0;padding:9px 11px;margin-top:10px;font-size:12px;color:var(--text);}
+  .prof-hint strong{color:var(--c-main);display:block;margin-bottom:3px;}
+
+  /* SUMA REPETIDA */
+  .suma-chips{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0;}
+  .chip-suma{background:var(--c-teal-l);border:2px solid var(--c-teal);color:var(--c-teal);padding:5px 10px;border-radius:18px;font-weight:700;font-size:14px;}
+  .chip-plus{color:var(--text2);font-size:16px;display:flex;align-items:center;}
+  .suma-total{font-size:20px;font-weight:800;color:var(--c-main);}
+
+  /* PROGRESS */
+  .progress-bar{height:7px;background:var(--border);border-radius:4px;overflow:hidden;margin:7px 0;}
+  .progress-fill{height:100%;background:var(--c-green);border-radius:4px;transition:width .4s;}
+
+  /* STARS */
+  .stars{display:flex;gap:3px;justify-content:center;font-size:24px;}
+  .star{opacity:0.3;transition:all .3s;}
+  .star.lit{opacity:1;animation:starPop .3s;}
+  @keyframes starPop{0%{transform:scale(0)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+
+  .tab-row{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap;}
+  .tab-pill{padding:5px 12px;border:2px solid var(--border);border-radius:18px;font-size:11px;font-weight:700;cursor:pointer;color:var(--text2);transition:all .2s;}
+  .tab-pill.active{background:var(--c-main);border-color:var(--c-main);color:#fff;}
+
+  .input-answer{border:2px solid var(--border);border-radius:9px;padding:9px 12px;font-family:var(--font);font-size:18px;font-weight:800;color:var(--c-main);width:90px;text-align:center;outline:none;}
+  .input-answer:focus{border-color:var(--c-main);}
+
+  /* FOOTER */
+  .app-footer{background:var(--c-main-d);color:rgba(255,255,255,0.85);text-align:center;padding:10px 16px;font-size:11px;font-weight:600;letter-spacing:0.3px;}
+  .app-footer span{color:#fff;font-weight:800;}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="app-logo">✖️</div>
+  <h1>Multiplicación y División ABN</h1>
+  <span class="badge-abn">2º Primaria</span>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showModule('suma',this)"><span class="nav-icon">➕</span>Suma rep.</button>
+  <button class="nav-btn" onclick="showModule('regletas',this)"><span class="nav-icon">📏</span>Regletas</button>
+  <button class="nav-btn" onclick="showModule('palillos',this)"><span class="nav-icon">🥢</span>Palillos</button>
+  <button class="nav-btn" onclick="showModule('policubos',this)"><span class="nav-icon">🟦</span>Policubos</button>
+  <button class="nav-btn" onclick="showModule('recta',this)"><span class="nav-icon">🐸</span>Recta num.</button>
+  <button class="nav-btn" onclick="showModule('division',this)"><span class="nav-icon">➗</span>División</button>
+  <button class="nav-btn" onclick="showModule('tablas',this)"><span class="nav-icon">⭐</span>Tablas</button>
+</nav>
+
+<!-- MÓDULO 1: SUMA REPETIDA -->
+<div id="mod-suma" class="module active">
+  <div class="card">
+    <div class="card-title">La multiplicación como suma repetida</div>
+    <div class="card-sub">¿Cuántas veces sumamos el mismo número?</div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">Cantidad</span>
+      <input type="range" min="1" max="10" value="3" id="s-cant" oninput="updateSuma()">
+      <span class="num-badge" id="s-cant-v">3</span>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">Grupos</span>
+      <input type="range" min="1" max="10" value="4" id="s-grup" oninput="updateSuma()">
+      <span class="num-badge" id="s-grup-v">4</span>
+    </div>
+    <div id="suma-chips-area"></div>
+    <div class="resultado-box">
+      <div class="resultado-formula" id="suma-formula"></div>
+      <div class="resultado-igual" id="suma-igual"></div>
+    </div>
+  </div>
+  <div class="prof-hint"><strong>🤔 ¿Lo sabías?</strong><span id="suma-pista">Mueve los controles y observa cómo cambia la suma.</span></div>
+</div>
+
+<!-- MÓDULO 2: REGLETAS -->
+<div id="mod-regletas" class="module">
+  <div class="card">
+    <div class="card-title">Regletas Cuisenaire</div>
+    <div class="card-sub">Cada regleta tiene un color y un valor. ¡Ponlas en fila!</div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">Valor</span>
+      <select id="r-val" onchange="updateRegletas()">
+        <option value="2">Rojo (2)</option>
+        <option value="3">Verde claro (3)</option>
+        <option value="4">Morado (4)</option>
+        <option value="5" selected>Amarillo (5)</option>
+        <option value="6">Verde oscuro (6)</option>
+        <option value="7">Negro (7)</option>
+        <option value="8">Marrón (8)</option>
+        <option value="9">Azul (9)</option>
+        <option value="10">Naranja (10)</option>
+      </select>
+      <span class="ctrl-label" style="margin-left:6px">Número</span>
+      <input type="range" min="1" max="10" value="4" id="r-num" oninput="updateRegletas()">
+      <span class="num-badge" id="r-num-v">4</span>
+    </div>
+    <div id="regletas-area" class="regleta-wrap"></div>
+    <div class="resultado-box" style="margin-top:10px">
+      <div class="resultado-formula" id="r-formula"></div>
+    </div>
+  </div>
+  <div class="prof-hint"><strong>🔍 Piensa...</strong><span id="r-pista">¿Cuántas regletas ves? ¿Qué longitud tiene cada una?</span></div>
+</div>
+
+<!-- MÓDULO 3: PALILLOS -->
+<div id="mod-palillos" class="module">
+  <div class="card">
+    <div class="card-title">Palillos en grupos</div>
+    <div class="card-sub">Agrupamos palillos para ver la multiplicación</div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">Palillos</span>
+      <input type="range" min="1" max="9" value="3" id="p-cant" oninput="updatePalillos()">
+      <span class="num-badge" id="p-cant-v">3</span>
+      <span class="ctrl-label">Grupos</span>
+      <input type="range" min="1" max="9" value="4" id="p-grup" oninput="updatePalillos()">
+      <span class="num-badge" id="p-grup-v">4</span>
+    </div>
+    <div id="palillos-area" class="palillo-area"></div>
+    <div class="resultado-box">
+      <div class="resultado-formula" id="p-formula"></div>
+    </div>
+  </div>
+  <div class="prof-hint"><strong>👀 Observa...</strong><span id="p-pista">Cuenta primero los palillos de un grupo. ¿Cuántos grupos hay?</span></div>
+</div>
+
+<!-- MÓDULO 4: POLICUBOS -->
+<div id="mod-policubos" class="module">
+  <div class="card">
+    <div class="card-title">Policubos y arrays</div>
+    <div class="card-sub">Organizamos cubos en filas y columnas</div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">Filas</span>
+      <input type="range" min="1" max="8" value="3" id="pc-fil" oninput="updatePolicubos()">
+      <span class="num-badge" id="pc-fil-v">3</span>
+      <span class="ctrl-label">Cols</span>
+      <input type="range" min="1" max="8" value="4" id="pc-col" oninput="updatePolicubos()">
+      <span class="num-badge" id="pc-col-v">4</span>
+    </div>
+    <div id="policubos-area"></div>
+    <div class="resultado-box">
+      <div class="resultado-formula" id="pc-formula"></div>
+    </div>
+  </div>
+  <div class="prof-hint"><strong>🧩 Descubre...</strong><span id="pc-pista">Cuenta las filas y las columnas. ¿Cuántos cubos hay en total?</span></div>
+</div>
+
+<!-- MÓDULO 5: RECTA NUMÉRICA -->
+<div id="mod-recta" class="module">
+  <div class="card">
+    <div class="card-title">La rana saltarina 🐸</div>
+    <div class="card-sub">La rana da saltos iguales. ¡Sigue su camino!</div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">Salto</span>
+      <select id="rn-salto" onchange="updateRecta()">
+        <option value="2">Saltos de 2</option>
+        <option value="3">Saltos de 3</option>
+        <option value="4">Saltos de 4</option>
+        <option value="5" selected>Saltos de 5</option>
+        <option value="6">Saltos de 6</option>
+        <option value="7">Saltos de 7</option>
+        <option value="8">Saltos de 8</option>
+        <option value="9">Saltos de 9</option>
+        <option value="10">Saltos de 10</option>
+      </select>
+      <span class="ctrl-label">Saltos</span>
+      <input type="range" min="1" max="10" value="4" id="rn-num" oninput="updateRecta()">
+      <span class="num-badge" id="rn-num-v">4</span>
+    </div>
+    <div class="recta-svg-wrap">
+      <svg class="recta" id="svg-recta" viewBox="0 0 600 120" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+    <div class="resultado-box">
+      <div class="resultado-formula" id="rn-formula"></div>
+    </div>
+  </div>
+  <div class="prof-hint"><strong>🐸 Observa los saltos...</strong><span id="rn-pista">¿Dónde cae la rana después de cada salto? ¿En qué número termina?</span></div>
+</div>
+
+<!-- MÓDULO 6: DIVISIÓN -->
+<div id="mod-division" class="module">
+  <div class="card">
+    <div class="card-title">División: reparto en partes iguales</div>
+    <div class="card-sub">Repartimos entre grupos iguales</div>
+    <div class="tab-row">
+      <span class="tab-pill active" onclick="setDivTool('cubos',this)">🟦 Policubos</span>
+      <span class="tab-pill" onclick="setDivTool('palillos',this)">🥢 Palillos</span>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">Total</span>
+      <input type="range" min="2" max="30" value="12" id="d-total" oninput="updateDivision()">
+      <span class="num-badge" id="d-total-v">12</span>
+      <span class="ctrl-label">Grupos</span>
+      <input type="range" min="2" max="6" value="3" id="d-grup" oninput="updateDivision()">
+      <span class="num-badge" id="d-grup-v">3</span>
+    </div>
+    <div id="d-resto-warn" style="display:none;background:var(--c-amber-l);border:1px solid var(--c-amber);border-radius:7px;padding:7px 10px;font-size:12px;color:var(--c-amber);margin-bottom:7px;font-weight:700;"></div>
+    <div id="division-area" class="reparto-area"></div>
+    <div class="resultado-box">
+      <div class="resultado-formula" id="d-formula"></div>
+    </div>
+  </div>
+  <div class="prof-hint"><strong>🤔 Piensa...</strong><span id="d-pista">¿Puedes repartir todos los elementos de uno en uno entre los grupos?</span></div>
+</div>
+
+<!-- MÓDULO 7: TABLAS -->
+<div id="mod-tablas" class="module">
+  <div class="card">
+    <div class="card-title">Practicamos las tablas</div>
+    <div class="card-sub">Elige qué tabla quieres practicar</div>
+    <div class="tab-row" id="tabla-sel">
+      <span class="tab-pill active" onclick="setTabla(2,this)">×2</span>
+      <span class="tab-pill" onclick="setTabla(3,this)">×3</span>
+      <span class="tab-pill" onclick="setTabla(4,this)">×4</span>
+      <span class="tab-pill" onclick="setTabla(5,this)">×5</span>
+      <span class="tab-pill" onclick="setTabla(6,this)">×6</span>
+      <span class="tab-pill" onclick="setTabla(7,this)">×7</span>
+      <span class="tab-pill" onclick="setTabla(8,this)">×8</span>
+      <span class="tab-pill" onclick="setTabla(9,this)">×9</span>
+      <span class="tab-pill" onclick="setTabla(10,this)">×10</span>
+    </div>
+    <div id="tabla-completa" class="tabla-grid"></div>
+  </div>
+  <div class="card" id="tabla-quiz-card">
+    <div class="card-title">¡Reto! ¿Cuánto es? <span id="quiz-pregunta" style="color:var(--c-coral)"></span></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:7px 0;">
+      <input type="number" class="input-answer" id="quiz-resp" placeholder="?" min="0" max="100" onkeydown="if(event.key==='Enter')checkQuiz()">
+      <button class="btn btn-primary" onclick="checkQuiz()">Comprobar ✓</button>
+      <button class="btn btn-sm" style="background:var(--c-gray-l);color:var(--text)" onclick="nextQuiz()">Otra →</button>
+    </div>
+    <div id="quiz-feedback" style="font-size:13px;font-weight:700;margin-top:5px;"></div>
+    <div class="stars" id="quiz-stars">
+      <span class="star">⭐</span><span class="star">⭐</span><span class="star">⭐</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="quiz-progress" style="width:0%"></div></div>
+    <div style="font-size:11px;color:var(--text2);text-align:right;" id="quiz-score">0 de 0 correctas</div>
+  </div>
+  <div class="prof-hint"><strong>💡 Recuerda...</strong><span id="t-pista">Puedes usar la suma repetida para encontrar el resultado.</span></div>
+</div>
+
+<!-- PROFESOR VIRTUAL -->
+<div class="profesor">
+  <div class="prof-bubble" id="prof-bubble"></div>
+  <div class="prof-avatar" onclick="toggleProf()" title="Profesor virtual">🦉</div>
+</div>
+
+<!-- FOOTER -->
+<footer class="app-footer">
+  <span>GALURA &amp; Santana</span> · Todos los derechos reservados
+</footer>
+
+<script>
+const REG_COLORS={1:'#fff',2:'#E53935',3:'#43A047',4:'#7B1FA2',5:'#FDD835',6:'#2E7D32',7:'#212121',8:'#8D6E63',9:'#1565C0',10:'#F57C00'};
+const REG_NAMES={1:'blanca',2:'rojo',3:'verde claro',4:'morado',5:'amarillo',6:'verde oscuro',7:'negro',8:'marrón',9:'azul',10:'naranja'};
+const CUBO_COLORS=['#6C63FF','#2DB87A','#E8920A','#E85454','#0AACCC','#D084E0','#FF7043','#26C6DA'];
+const PROF_PISTAS={
+  suma:["¿Cuántos grupos ves en la pantalla?","Si sumas todos los grupos, ¿qué número obtienes?","¿Puedes escribir la multiplicación con los dos números?"],
+  regletas:["¿De qué color es la regleta? ¿Cuánto vale?","Si pones todas las regletas juntas, ¿cuánto miden?","¿Qué número multiplicas por qué número?"],
+  palillos:["Cuenta los palillos de un solo grupo.","Ahora cuenta cuántos grupos hay.","¿Puedes decir la multiplicación en voz alta?"],
+  policubos:["¿Cuántos cubos hay en cada fila?","¿Cuántas filas hay en total?","¿Cuántos cubos hay en total? Cuéntalos de uno en uno."],
+  recta:["¿De cuánto en cuánto salta la rana?","¿Cuántos saltos ha dado?","¿En qué número ha aterrizado la rana?"],
+  division:["¿Cuántos elementos tienes en total?","Reparte de uno en uno entre los grupos.","¿Cuántos le toca a cada grupo?"],
+  tablas:["¿Puedes ayudarte de la recta numérica?","Piensa en los grupos: ¿cuántas veces sumas ese número?","¿Conoces algún truco para esta tabla?"]
+};
+let currentModule='suma',profOpen=false;
+
+function toggleProf(){
+  profOpen=!profOpen;
+  const b=document.getElementById('prof-bubble');
+  b.classList.toggle('show',profOpen);
+  if(profOpen) showProfPista();
+}
+function showProfPista(){
+  const pistas=PROF_PISTAS[currentModule]||PROF_PISTAS.suma;
+  document.getElementById('prof-bubble').innerHTML='🦉 <em>'+pistas[Math.floor(Math.random()*pistas.length)]+'</em>';
+}
+function showModule(name,el){
+  document.querySelectorAll('.module').forEach(m=>m.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('mod-'+name).classList.add('active');
+  el.classList.add('active');
+  currentModule=name;
+  if(profOpen) showProfPista();
+  if(name==='suma') updateSuma();
+  if(name==='regletas') updateRegletas();
+  if(name==='palillos') updatePalillos();
+  if(name==='policubos') updatePolicubos();
+  if(name==='recta') updateRecta();
+  if(name==='division') updateDivision();
+  if(name==='tablas') initTablas();
+}
+
+function updateSuma(){
+  const cant=+document.getElementById('s-cant').value;
+  const grup=+document.getElementById('s-grup').value;
+  document.getElementById('s-cant-v').textContent=cant;
+  document.getElementById('s-grup-v').textContent=grup;
+  const total=cant*grup;
+  let chips='';
+  for(let g=0;g<grup;g++){
+    chips+=`<span class="chip-suma">${cant}</span>`;
+    if(g<grup-1) chips+=`<span class="chip-plus">+</span>`;
+  }
+  document.getElementById('suma-chips-area').innerHTML=`<div class="suma-chips">${chips}</div><div style="margin-top:7px;font-size:12px;color:var(--text2);">= <span class="suma-total">${total}</span></div>`;
+  document.getElementById('suma-formula').textContent=`${cant} × ${grup} = ${total}`;
+  document.getElementById('suma-igual').textContent=`${Array(grup).fill(cant).join(' + ')} = ${total}`;
+  document.getElementById('suma-pista').textContent=`Estás sumando ${cant} un total de ${grup} veces. ¡Eso es lo mismo que ${cant} × ${grup}!`;
+}
+
+function updateRegletas(){
+  const val=+document.getElementById('r-val').value;
+  const num=+document.getElementById('r-num').value;
+  document.getElementById('r-num-v').textContent=num;
+  const color=REG_COLORS[val],name=REG_NAMES[val];
+  let html='';
+  for(let i=0;i<num;i++){
+    html+=`<div class="regleta-row"><span class="regleta-label">${i+1}</span><div class="regleta" style="width:${val*22}px">`;
+    for(let u=0;u<val;u++) html+=`<div class="regleta-unit" style="background:${color}"></div>`;
+    html+=`</div></div>`;
+  }
+  document.getElementById('regletas-area').innerHTML=html;
+  document.getElementById('r-formula').textContent=`${num} regletas de ${val} = ${num} × ${val} = ${val*num}`;
+  document.getElementById('r-pista').textContent=`Tienes ${num} regletas ${name}. Cada una vale ${val}. ¿Cuánto es ${num} × ${val}?`;
+}
+
+function updatePalillos(){
+  const cant=+document.getElementById('p-cant').value;
+  const grup=+document.getElementById('p-grup').value;
+  document.getElementById('p-cant-v').textContent=cant;
+  document.getElementById('p-grup-v').textContent=grup;
+  let html='';
+  for(let g=0;g<grup;g++){
+    html+=`<div class="grupo-palillos">`;
+    for(let p=0;p<cant;p++) html+=`<div class="palillo"></div>`;
+    html+=`</div>`;
+  }
+  document.getElementById('palillos-area').innerHTML=html;
+  document.getElementById('p-formula').textContent=`${grup} grupos de ${cant} palillos = ${cant} × ${grup} = ${cant*grup}`;
+  document.getElementById('p-pista').textContent=`Cuenta: ${cant} palillos en cada grupo, ${grup} grupos. ¿Cuántos palillos hay?`;
+}
+
+function updatePolicubos(){
+  const fil=+document.getElementById('pc-fil').value;
+  const col=+document.getElementById('pc-col').value;
+  document.getElementById('pc-fil-v').textContent=fil;
+  document.getElementById('pc-col-v').textContent=col;
+  let rows='';
+  for(let f=0;f<fil;f++){
+    let row=`<div style="display:flex;gap:3px;margin-bottom:3px;">`;
+    for(let c=0;c<col;c++) row+=`<div class="cubo" style="background:${CUBO_COLORS[f%CUBO_COLORS.length]}"></div>`;
+    row+=`</div>`;
+    rows+=row;
+  }
+  document.getElementById('policubos-area').innerHTML=`<div style="padding:10px;background:var(--c-gray-l);border-radius:9px;display:inline-block;">${rows}</div>`;
+  document.getElementById('pc-formula').textContent=`${fil} filas × ${col} columnas = ${fil} × ${col} = ${fil*col}`;
+  document.getElementById('pc-pista').textContent=`Hay ${fil} filas con ${col} cubos cada una. ¿Puedes contar todos los cubos?`;
+}
+
+function updateRecta(){
+  const salto=+document.getElementById('rn-salto').value;
+  const num=+document.getElementById('rn-num').value;
+  document.getElementById('rn-num-v').textContent=num;
+  const total=salto*num,maxVal=total+salto;
+  const W=580,padL=20,padR=20,usableW=W-padL-padR,scale=usableW/maxVal;
+  let svg=`<line x1="${padL}" y1="70" x2="${W-padR}" y2="70" stroke="#9CA3AF" stroke-width="2"/>`;
+  for(let i=0;i<=maxVal;i++){
+    const x=padL+i*scale,isMark=i%salto===0;
+    svg+=`<line x1="${x}" y1="${isMark?60:65}" x2="${x}" y2="75" stroke="${isMark?'#6C63FF':'#9CA3AF'}" stroke-width="${isMark?2:1}"/>`;
+    if(isMark||i===0) svg+=`<text x="${x}" y="90" text-anchor="middle" fill="${isMark&&i>0?'#6C63FF':'#6B6A80'}" font-family="Nunito,sans-serif" font-size="11" font-weight="${isMark?'700':'400'}">${i}</text>`;
+  }
+  for(let j=0;j<num;j++){
+    const x1=padL+j*salto*scale,x2=padL+(j+1)*salto*scale,mx=(x1+x2)/2,arcH=28;
+    svg+=`<path d="M${x1},70 Q${mx},${70-arcH} ${x2},70" fill="none" stroke="#2DB87A" stroke-width="2" opacity="0.85"/>`;
+    svg+=`<text x="${mx}" y="${70-arcH-4}" text-anchor="middle" fill="#2DB87A" font-family="Nunito,sans-serif" font-size="11" font-weight="700">+${salto}</text>`;
+  }
+  const xFinal=padL+total*scale;
+  svg+=`<text x="${xFinal}" y="48" text-anchor="middle" font-size="18">🐸</text>`;
+  svg+=`<circle cx="${xFinal}" cy="70" r="6" fill="#6C63FF" stroke="#fff" stroke-width="2"/>`;
+  document.getElementById('svg-recta').innerHTML=svg;
+  document.getElementById('rn-formula').textContent=`${num} saltos de ${salto} = ${num} × ${salto} = ${total}`;
+  document.getElementById('rn-pista').textContent=`La rana salta de ${salto} en ${salto}. Después de ${num} saltos, ¿en qué número está?`;
+}
+
+let divTool='cubos';
+function setDivTool(tool,el){
+  divTool=tool;
+  document.querySelectorAll('#mod-division .tab-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  updateDivision();
+}
+function updateDivision(){
+  const total=+document.getElementById('d-total').value;
+  const grup=+document.getElementById('d-grup').value;
+  document.getElementById('d-total-v').textContent=total;
+  document.getElementById('d-grup-v').textContent=grup;
+  const porGrupo=Math.floor(total/grup),resto=total%grup;
+  const warn=document.getElementById('d-resto-warn');
+  warn.style.display=resto>0?'block':'none';
+  if(resto>0) warn.textContent=`⚠️ Sobran ${resto} elemento${resto>1?'s':''}. No caben en partes iguales.`;
+  let html='';
+  for(let g=0;g<grup;g++){
+    html+=`<div class="cesta"><div class="cesta-label">Grupo ${g+1}</div><div class="cesta-items">`;
+    if(divTool==='cubos') for(let i=0;i<porGrupo;i++) html+=`<div class="cubo" style="background:${CUBO_COLORS[g%CUBO_COLORS.length]}"></div>`;
+    else for(let i=0;i<porGrupo;i++) html+=`<div class="palillo"></div>`;
+    html+=`</div><div style="font-size:11px;font-weight:800;color:var(--c-amber);margin-top:3px;">${porGrupo} c/u</div></div>`;
+  }
+  if(resto>0){
+    html+=`<div class="cesta" style="border-color:var(--c-coral);background:var(--c-coral-l)"><div class="cesta-label" style="color:var(--c-coral)">Resto</div><div class="cesta-items">`;
+    if(divTool==='cubos') for(let i=0;i<resto;i++) html+=`<div class="cubo" style="background:#E85454"></div>`;
+    else for(let i=0;i<resto;i++) html+=`<div class="palillo destacado"></div>`;
+    html+=`</div></div>`;
+  }
+  document.getElementById('division-area').innerHTML=html;
+  let formula=`${total} ÷ ${grup} = ${porGrupo}`;
+  if(resto>0) formula+=` (resto ${resto})`;
+  document.getElementById('d-formula').textContent=formula;
+  document.getElementById('d-pista').textContent=resto===0
+    ?`Perfecto: ${total} entre ${grup} grupos, a ${porGrupo} cada uno. ¡Reparto exacto!`
+    :`Si tenemos ${total} y los repartimos en ${grup} grupos iguales, ¿cuántos le toca a cada uno?`;
+}
+
+let tablaActual=2,quizCorrect=0,quizTotal=0,quizNum=1;
+function setTabla(n,el){
+  tablaActual=n;
+  document.querySelectorAll('#tabla-sel .tab-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  renderTabla();nextQuiz();
+}
+function renderTabla(){
+  let html='';
+  for(let i=1;i<=10;i++) html+=`<div class="tabla-cell" id="tc-${i}" onclick="revealCell(${i})">${tablaActual} × ${i} = <span style="color:var(--c-coral)">?</span></div>`;
+  document.getElementById('tabla-completa').innerHTML=html;
+}
+function revealCell(i){
+  const cell=document.getElementById('tc-'+i);
+  cell.textContent=`${tablaActual} × ${i} = ${tablaActual*i}`;
+  cell.classList.add('correcto');cell.style.pointerEvents='none';
+}
+function initTablas(){renderTabla();nextQuiz();}
+function nextQuiz(){
+  quizNum=Math.floor(Math.random()*10)+1;
+  document.getElementById('quiz-pregunta').textContent=`${tablaActual} × ${quizNum} = ?`;
+  document.getElementById('quiz-resp').value='';
+  document.getElementById('quiz-feedback').textContent='';
+  document.querySelectorAll('.star').forEach(s=>s.classList.remove('lit'));
+  document.getElementById('quiz-resp').focus();
+}
+function checkQuiz(){
+  const resp=+document.getElementById('quiz-resp').value;
+  const correct=tablaActual*quizNum;
+  quizTotal++;
+  const fb=document.getElementById('quiz-feedback');
+  if(resp===correct){
+    quizCorrect++;
+    fb.style.color='var(--c-green)';
+    fb.textContent='¡Correcto! 🎉 '+tablaActual+' × '+quizNum+' = '+correct;
+    document.querySelectorAll('.star').forEach((s,i)=>setTimeout(()=>s.classList.add('lit'),i*150));
+    setTimeout(nextQuiz,1500);
+  } else {
+    fb.style.color='var(--c-coral)';
+    fb.textContent=`Casi... Piensa: ¿cuánto es ${Array(quizNum).fill(tablaActual).join(' + ')}?`;
+  }
+  document.getElementById('quiz-score').textContent=`${quizCorrect} de ${quizTotal} correctas`;
+  document.getElementById('quiz-progress').style.width=Math.round(quizCorrect/Math.max(quizTotal,1)*100)+'%';
+  document.getElementById('t-pista').textContent=resp===correct
+    ?`¡Muy bien! ${tablaActual} × ${quizNum} = ${correct}. ¡Sigue así!`
+    :`Recuerda: ${tablaActual} × ${quizNum} es lo mismo que sumar ${tablaActual} un total de ${quizNum} veces.`;
+}
+
+updateSuma();
+setTimeout(()=>{
+  document.getElementById('prof-bubble').innerHTML='🦉 <em>¡Hola! Soy tu profesor. Pulsa aquí si necesitas una pista.</em>';
+  document.getElementById('prof-bubble').classList.add('show');
+  profOpen=true;
+  setTimeout(()=>{document.getElementById('prof-bubble').classList.remove('show');profOpen=false;},3500);
+},800);
+</script>
+</body>
+</html>
